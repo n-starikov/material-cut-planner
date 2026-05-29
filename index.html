@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Раскрой материала</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #111827;
+            --panel: #1f2937;
+            --panel2: #111827;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --border: #374151;
+            --button: #2563eb;
+            --button-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --input: #0b1220;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--input);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #60a5fa;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        td input {
+            max-width: 220px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--button);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--button-hover);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: #4b5563;
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background: #374151;
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        button.danger:hover:not(:disabled) {
+            background: var(--danger-hover);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .summary-card {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .summary-card .name {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .summary-card .value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        pre {
+            margin: 0;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #050a14;
+            color: #e5e7eb;
+            overflow: auto;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.35;
+            white-space: pre;
+        }
+
+        .error {
+            margin-top: 12px;
+            color: #fecaca;
+            background: #7f1d1d;
+            border: 1px solid #991b1b;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: none;
+        }
+
+        .note {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 840px) {
+            .grid, .summary {
+                grid-template-columns: 1fr;
+            }
+
+            td input {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>Раскрой материала</h1>
+
+    <div class="panel">
+        <h2>Исходные данные</h2>
+        <div class="grid">
+            <div>
+                <label for="stockLength">Длина покупаемой единицы, мм</label>
+                <input id="stockLength" type="number" min="1" step="1" value="2000">
+            </div>
+            <div>
+                <label for="kerf">Толщина пропила, мм</label>
+                <input id="kerf" type="number" min="0" step="1" value="2">
+            </div>
+            <div>
+                <label for="section">Сечение материала, необязательно</label>
+                <input id="section" type="text" placeholder="Например: 90x90">
+            </div>
+            <div>
+                <label for="chartWidth">Ширина ASCII-графики</label>
+                <input id="chartWidth" type="number" min="40" step="1" value="120">
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Нужные отрезы</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Длина, мм</th>
+                <th>Количество, шт.</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="cutsBody"></tbody>
+        </table>
+
+        <div class="actions">
+            <button type="button" class="secondary" id="addRowButton">Добавить строку</button>
+            <button type="button" id="calculateButton">Рассчитать</button>
+            <button type="button" id="saveTxtButton" disabled>Сохранить подробный TXT</button>
+            <button type="button" id="savePngButton" disabled>Сохранить PNG</button>
+        </div>
+
+        <div id="errorBox" class="error"></div>
+        <div class="note">PNG сохраняет только ASCII-графику без подробного отчёта.</div>
+    </div>
+
+    <div class="panel" id="resultPanel" style="display: none;">
+        <h2>Результат</h2>
+        <div class="summary" id="summary"></div>
+        <pre id="asciiOutput"></pre>
+    </div>
+</div>
+
+<script>
+'use strict';
+
+let currentPlan = null;
+let currentDetailedText = '';
+let currentAsciiText = '';
+
+const cutsBody = document.getElementById('cutsBody');
+const resultPanel = document.getElementById('resultPanel');
+const summary = document.getElementById('summary');
+const asciiOutput = document.getElementById('asciiOutput');
+const errorBox = document.getElementById('errorBox');
+const saveTxtButton = document.getElementById('saveTxtButton');
+const savePngButton = document.getElementById('savePngButton');
+
+function addCutRow(lengthMm = '', quantity = '') {
+    const tr = document.createElement('tr');
+
+    const lengthTd = document.createElement('td');
+    const quantityTd = document.createElement('td');
+    const actionTd = document.createElement('td');
+
+    const lengthInput = document.createElement('input');
+    lengthInput.type = 'number';
+    lengthInput.min = '1';
+    lengthInput.step = '1';
+    lengthInput.value = lengthMm;
+    lengthInput.className = 'cut-length';
+
+    const quantityInput = document.createElement('input');
+    quantityInput.type = 'number';
+    quantityInput.min = '1';
+    quantityInput.step = '1';
+    quantityInput.value = quantity;
+    quantityInput.className = 'cut-quantity';
+
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'danger';
+    removeButton.textContent = 'Удалить';
+    removeButton.addEventListener('click', () => {
+        tr.remove();
+    });
+
+    lengthTd.appendChild(lengthInput);
+    quantityTd.appendChild(quantityInput);
+    actionTd.appendChild(removeButton);
+
+    tr.appendChild(lengthTd);
+    tr.appendChild(quantityTd);
+    tr.appendChild(actionTd);
+
+    cutsBody.appendChild(tr);
+}
+
+function toPositiveInt(value, fieldName) {
+    const numberValue = Number(value);
+
+    if (!Number.isFinite(numberValue) || !Number.isInteger(numberValue) || numberValue <= 0) {
+        throw new Error(`${fieldName}: укажи целое число больше 0.`);
+    }
+
+    return numberValue;
+}
+
+function toNonNegativeInt(value, fieldName) {
+    const numberValue = Number(value);
+
+    if (!Number.isFinite(numberValue) || !Number.isInteger(numberValue) || numberValue < 0) {
+        throw new Error(`${fieldName}: укажи целое число 0 или больше.`);
+    }
+
+    return numberValue;
+}
+
+function readInput() {
+    const stockLengthMm = toPositiveInt(document.getElementById('stockLength').value, 'Длина покупаемой единицы');
+    const kerfMm = toNonNegativeInt(document.getElementById('kerf').value, 'Толщина пропила');
+    const chartWidth = toPositiveInt(document.getElementById('chartWidth').value, 'Ширина ASCII-графики');
+    const section = document.getElementById('section').value.trim();
+
+    if (chartWidth < 40) {
+        throw new Error('Ширина ASCII-графики должна быть не меньше 40.');
+    }
+
+    const rows = Array.from(cutsBody.querySelectorAll('tr'));
+
+    if (rows.length === 0) {
+        throw new Error('Добавь хотя бы один отрез.');
+    }
+
+    const requiredCuts = rows.map((row, index) => {
+        const lengthInput = row.querySelector('.cut-length');
+        const quantityInput = row.querySelector('.cut-quantity');
+
+        const lengthMm = toPositiveInt(lengthInput.value, `Строка ${index + 1}, длина`);
+        const quantity = toPositiveInt(quantityInput.value, `Строка ${index + 1}, количество`);
+
+        if (lengthMm > stockLengthMm) {
+            throw new Error(`Строка ${index + 1}: отрез ${lengthMm} мм длиннее покупаемой единицы ${stockLengthMm} мм.`);
+        }
+
+        return { lengthMm, quantity };
+    });
+
+    return {
+        stockLengthMm,
+        kerfMm,
+        chartWidth,
+        section,
+        requiredCuts
+    };
+}
+
+function expandRequiredCuts(requiredCuts) {
+    const pieces = [];
+
+    for (const cut of requiredCuts) {
+        for (let i = 1; i <= cut.quantity; i++) {
+            pieces.push({
+                id: `${cut.lengthMm}-${i}`,
+                lengthMm: cut.lengthMm
+            });
+        }
+    }
+
+    pieces.sort((a, b) => {
+        if (b.lengthMm !== a.lengthMm) {
+            return b.lengthMm - a.lengthMm;
+        }
+
+        return a.id.localeCompare(b.id);
+    });
+
+    return pieces;
+}
+
+function getBinUsage(pieces, stockLengthMm, kerfMm) {
+    const piecesCount = pieces.length;
+
+    if (piecesCount === 0) {
+        return {
+            fits: true,
+            piecesLengthMm: 0,
+            kerfCount: 0,
+            kerfLengthMm: 0,
+            usedMm: 0,
+            wasteMm: stockLengthMm
+        };
+    }
+
+    let piecesLengthMm = 0;
+
+    for (const piece of pieces) {
+        piecesLengthMm += piece.lengthMm;
+    }
+
+    const baseKerfCount = piecesCount - 1;
+    const baseUsedMm = piecesLengthMm + (baseKerfCount * kerfMm);
+
+    if (baseUsedMm === stockLengthMm) {
+        return {
+            fits: true,
+            piecesLengthMm,
+            kerfCount: baseKerfCount,
+            kerfLengthMm: baseKerfCount * kerfMm,
+            usedMm: baseUsedMm,
+            wasteMm: 0
+        };
+    }
+
+    const usedWithFinalCutMm = piecesLengthMm + (piecesCount * kerfMm);
+
+    if (usedWithFinalCutMm <= stockLengthMm) {
+        return {
+            fits: true,
+            piecesLengthMm,
+            kerfCount: piecesCount,
+            kerfLengthMm: piecesCount * kerfMm,
+            usedMm: usedWithFinalCutMm,
+            wasteMm: stockLengthMm - usedWithFinalCutMm
+        };
+    }
+
+    return {
+        fits: false,
+        piecesLengthMm,
+        kerfCount: piecesCount,
+        kerfLengthMm: piecesCount * kerfMm,
+        usedMm: usedWithFinalCutMm,
+        wasteMm: -1
+    };
+}
+
+function cloneBins(bins, stockLengthMm, kerfMm) {
+    return bins.map((bin, index) => {
+        const pieces = bin.pieces.slice();
+        const usage = getBinUsage(pieces, stockLengthMm, kerfMm);
+
+        return {
+            number: index + 1,
+            pieces,
+            usedMm: usage.usedMm,
+            wasteMm: usage.wasteMm,
+            kerfCount: usage.kerfCount,
+            kerfLengthMm: usage.kerfLengthMm,
+            piecesLengthMm: usage.piecesLengthMm,
+            piecesCount: pieces.length
+        };
+    });
+}
+
+function calculateTotalWaste(bins, stockLengthMm, kerfMm) {
+    let totalWaste = 0;
+
+    for (const bin of bins) {
+        totalWaste += getBinUsage(bin.pieces, stockLengthMm, kerfMm).wasteMm;
+    }
+
+    return totalWaste;
+}
+
+function findCuttingPlan(stockLengthMm, kerfMm, pieces) {
+    let totalPiecesLength = 0;
+
+    for (const piece of pieces) {
+        totalPiecesLength += piece.lengthMm;
+    }
+
+    const minStockCount = Math.max(1, Math.ceil(totalPiecesLength / stockLengthMm));
+    const maxStockCount = pieces.length;
+
+    for (let stockCount = minStockCount; stockCount <= maxStockCount; stockCount++) {
+        const bins = [];
+
+        for (let i = 0; i < stockCount; i++) {
+            bins.push({ pieces: [] });
+        }
+
+        const visited = new Set();
+        let bestBins = null;
+        let bestWaste = Number.POSITIVE_INFINITY;
+
+        function search(index) {
+            if (index >= pieces.length) {
+                const totalWaste = calculateTotalWaste(bins, stockLengthMm, kerfMm);
+
+                if (totalWaste < bestWaste) {
+                    bestWaste = totalWaste;
+                    bestBins = cloneBins(bins, stockLengthMm, kerfMm);
+                }
+
+                return;
+            }
+
+            const stateParts = bins.map(bin => {
+                const usage = getBinUsage(bin.pieces, stockLengthMm, kerfMm);
+                const prefix = bin.pieces.length === 0 ? 'E' : 'U';
+                return `${prefix}:${usage.wasteMm}`;
+            }).sort();
+
+            const stateKey = `${index}|${stateParts.join(';')}`;
+
+            if (visited.has(stateKey)) {
+                return;
+            }
+
+            visited.add(stateKey);
+
+            const piece = pieces[index];
+            const triedBinStates = new Set();
+
+            for (let i = 0; i < bins.length; i++) {
+                const bin = bins[i];
+                const currentUsage = getBinUsage(bin.pieces, stockLengthMm, kerfMm);
+                const binState = `${bin.pieces.length === 0 ? 'E' : 'U'}:${currentUsage.wasteMm}`;
+
+                if (triedBinStates.has(binState)) {
+                    continue;
+                }
+
+                triedBinStates.add(binState);
+
+                bin.pieces.push(piece);
+                const newUsage = getBinUsage(bin.pieces, stockLengthMm, kerfMm);
+
+                if (newUsage.fits) {
+                    search(index + 1);
+                }
+
+                bin.pieces.pop();
+
+                if (bin.pieces.length === 0) {
+                    break;
+                }
+            }
+        }
+
+        search(0);
+
+        if (bestBins !== null) {
+            return {
+                stockLengthMm,
+                stockCount,
+                bins: bestBins
+            };
+        }
+    }
+
+    throw new Error('Не удалось подобрать план раскроя.');
+}
+
+function putText(chars, text, startIndex) {
+    for (let i = 0; i < text.length; i++) {
+        const index = startIndex + i;
+
+        if (index >= 0 && index < chars.length) {
+            chars[index] = text[i];
+        }
+    }
+}
+
+
+function centerText(text, width) {
+    const value = String(text);
+
+    if (value.length >= width) {
+        return value.substring(0, width);
+    }
+
+    const left = Math.floor((width - value.length) / 2);
+    const right = width - value.length - left;
+
+    return ' '.repeat(left) + value + ' '.repeat(right);
+}
+
+function clampNumber(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+function getVisibleSegmentsForAscii(bin) {
+    const segments = [];
+
+    for (const piece of bin.pieces) {
+        segments.push({
+            type: 'piece',
+            lengthMm: Number(piece.lengthMm),
+            label: String(piece.lengthMm),
+            canBeVertical: true
+        });
+    }
+
+    if (bin.wasteMm > 0) {
+        segments.push({
+            type: 'waste',
+            lengthMm: Number(bin.wasteMm),
+            label: `R${bin.wasteMm}`,
+            canBeVertical: true
+        });
+    }
+
+    return segments;
+}
+
+function getAsciiWidthContext(plan, requestedChartWidth) {
+    const maxSegmentCount = Math.max(
+        1,
+        ...plan.bins.map(bin => getVisibleSegmentsForAscii(bin).length)
+    );
+
+    const pieceLengths = Array.from(new Set(
+        plan.bins.flatMap(bin => bin.pieces.map(piece => Number(piece.lengthMm)))
+    ));
+
+    let effectiveChartWidth = Math.max(requestedChartWidth, maxSegmentCount * 4);
+
+    for (let attempt = 0; attempt < 200; attempt++) {
+        const globalDashBudget = effectiveChartWidth - maxSegmentCount;
+
+        if (globalDashBudget <= 0) {
+            effectiveChartWidth += 10;
+            continue;
+        }
+
+        const pieceWidthByLength = new Map();
+
+        for (const lengthMm of pieceLengths) {
+            const rawWidth = (lengthMm / plan.stockLengthMm) * globalDashBudget;
+            pieceWidthByLength.set(String(lengthMm), Math.max(2, Math.round(rawWidth)));
+        }
+
+        let fits = true;
+
+        for (const bin of plan.bins) {
+            const segments = getVisibleSegmentsForAscii(bin);
+            const targetDashSum = effectiveChartWidth - segments.length;
+            let fixedDashSum = 0;
+            let hasWaste = false;
+
+            for (const segment of segments) {
+                if (segment.type === 'waste') {
+                    hasWaste = true;
+                    continue;
+                }
+
+                fixedDashSum += pieceWidthByLength.get(String(segment.lengthMm)) || 2;
+            }
+
+            if (hasWaste) {
+                if ((targetDashSum - fixedDashSum) < 1) {
+                    fits = false;
+                    break;
+                }
+            } else if (fixedDashSum > targetDashSum) {
+                fits = false;
+                break;
+            }
+        }
+
+        if (fits) {
+            return {
+                effectiveChartWidth,
+                maxSegmentCount,
+                pieceWidthByLength
+            };
+        }
+
+        effectiveChartWidth += 10;
+    }
+
+    throw new Error('Недостаточная ширина ASCII-графики для количества сегментов. Увеличь ширину ASCII-графики.');
+}
+
+function getSegmentDashWidths(segments, bin, context) {
+    if (segments.length === 0) {
+        return [];
+    }
+
+    const targetDashSum = context.effectiveChartWidth - segments.length;
+    const widths = [];
+    let fixedDashSum = 0;
+    let wasteIndex = -1;
+
+    for (let i = 0; i < segments.length; i++) {
+        const segment = segments[i];
+
+        if (segment.type === 'waste') {
+            wasteIndex = i;
+            widths.push(1);
+            continue;
+        }
+
+        const width = context.pieceWidthByLength.get(String(segment.lengthMm)) || 2;
+        widths.push(width);
+        fixedDashSum += width;
+    }
+
+    if (wasteIndex >= 0) {
+        widths[wasteIndex] = Math.max(1, targetDashSum - fixedDashSum);
+        return widths;
+    }
+
+    const currentDashSum = widths.reduce((sum, width) => sum + width, 0);
+    const diff = targetDashSum - currentDashSum;
+
+    if (diff > 0 && widths.length > 0) {
+        widths[widths.length - 1] += diff;
+    }
+
+    return widths;
+}
+
+function getAsciiCuttingBar(bin, context) {
+    const segments = getVisibleSegmentsForAscii(bin);
+
+    if (segments.length === 0) {
+        return [
+            '',
+            `Заготовка #${bin.number}`,
+            '|'.padEnd(context.effectiveChartWidth, '-') + '|'
+        ];
+    }
+
+    const widths = getSegmentDashWidths(segments, bin, context);
+    let barLine = '|';
+    const labelLayouts = [];
+    let cursor = 1;
+    let labelRowsCount = 1;
+
+    for (let i = 0; i < segments.length; i++) {
+        const width = widths[i];
+        const dashStart = cursor;
+        const dashEnd = cursor + width - 1;
+
+        barLine += '-'.repeat(width);
+        cursor += width;
+        barLine += '|';
+        cursor++;
+
+        const rawLabel = String(segments[i].label || '').trim();
+
+        if (!rawLabel) {
+            continue;
+        }
+
+        const label = rawLabel.length > context.effectiveChartWidth + 1
+            ? rawLabel.substring(0, context.effectiveChartWidth + 1)
+            : rawLabel;
+
+        const shouldWriteVertical = segments[i].canBeVertical && label.length > width;
+
+        if (shouldWriteVertical) {
+            labelRowsCount = Math.max(labelRowsCount, label.length);
+        }
+
+        labelLayouts.push({
+            label,
+            width,
+            dashStart,
+            dashEnd,
+            center: Math.round((dashStart + dashEnd) / 2),
+            vertical: shouldWriteVertical
+        });
+    }
+
+    const lineLength = barLine.length;
+    const labelRows = [];
+
+    for (let i = 0; i < labelRowsCount; i++) {
+        labelRows.push(Array(lineLength).fill(' '));
+    }
+
+    for (const layout of labelLayouts) {
+        if (layout.vertical) {
+            const column = clampNumber(layout.center, 0, lineLength - 1);
+
+            for (let i = 0; i < layout.label.length; i++) {
+                labelRows[i][column] = layout.label[i];
+            }
+
+            continue;
+        }
+
+        let labelStart = layout.center - Math.floor(layout.label.length / 2);
+
+        if (layout.width >= layout.label.length) {
+            labelStart = clampNumber(labelStart, layout.dashStart, layout.dashEnd - layout.label.length + 1);
+        } else {
+            labelStart = clampNumber(labelStart, 0, lineLength - layout.label.length);
+        }
+
+        putText(labelRows[labelRowsCount - 1], layout.label, labelStart);
+    }
+
+    const labelLines = labelRows
+        .map(row => row.join('').trimEnd())
+        .filter(line => line.length > 0);
+
+    return [
+        '',
+        `Заготовка #${bin.number}`,
+        ...labelLines,
+        barLine
+    ];
+}
+
+function getAsciiGraphText(plan, chartWidth, kerfMm, section) {
+    const lines = [];
+    const sectionText = String(section || '').trim();
+    const context = getAsciiWidthContext(plan, chartWidth);
+
+    if (sectionText) {
+        lines.push(centerText(sectionText, context.effectiveChartWidth + 1).trimEnd());
+    }
+
+    for (const bin of plan.bins.slice().sort((a, b) => a.number - b.number)) {
+        lines.push(...getAsciiCuttingBar(bin, context));
+    }
+
+    return lines.join('\n').replace(/^\n+/, '');
+}
+
+function buildDetailedText(input, plan, asciiText) {
+    const totalPurchasedMm = plan.stockCount * plan.stockLengthMm;
+    const totalWasteMm = plan.bins.reduce((sum, bin) => sum + bin.wasteMm, 0);
+    const totalPiecesMm = plan.bins.reduce((sum, bin) => sum + bin.piecesLengthMm, 0);
+    const totalKerfMm = plan.bins.reduce((sum, bin) => sum + bin.kerfLengthMm, 0);
+    const efficiency = Math.round((totalPiecesMm / totalPurchasedMm) * 10000) / 100;
+
+    const lines = [];
+
+    lines.push('===== INPUT =====');
+    lines.push(`Длина покупаемой единицы: ${plan.stockLengthMm} мм`);
+    lines.push(`Толщина пропила:          ${input.kerfMm} мм`);
+    lines.push(`Сечение материала:        ${input.section || '-'}`);
+    lines.push('');
+    lines.push('Нужные отрезы:');
+
+    for (const cut of input.requiredCuts.slice().sort((a, b) => a.lengthMm - b.lengthMm)) {
+        lines.push(`- ${cut.lengthMm} мм x ${cut.quantity} шт.`);
+    }
+
+    lines.push('');
+    lines.push('===== RESULT =====');
+    lines.push(`Купить единиц материала:  ${plan.stockCount} шт.`);
+    lines.push(`Длина единицы материала:  ${plan.stockLengthMm} мм`);
+    lines.push(`Всего куплено:            ${totalPurchasedMm} мм`);
+    lines.push(`Полезная длина:           ${totalPiecesMm} мм`);
+    lines.push(`Потери на пропил:         ${totalKerfMm} мм`);
+    lines.push(`Суммарный остаток:        ${totalWasteMm} мм`);
+    lines.push(`Полезное использование:   ${efficiency} %`);
+    lines.push('');
+
+    if (input.kerfMm > 0) {
+        lines.push(`Пропилы учтены в расчёте как ${input.kerfMm} мм и на ASCII-схеме обозначены разделителями '|'. R<число> = остаток.`);
+    } else {
+        lines.push('На ASCII-схеме R<число> = остаток.');
+    }
+
+    lines.push('');
+    lines.push('===== CUTTING PLAN =====');
+
+    for (const bin of plan.bins.slice().sort((a, b) => a.number - b.number)) {
+        const piecesText = bin.pieces.map(piece => piece.lengthMm).join(' + ');
+
+        lines.push('');
+        lines.push(`Заготовка #${bin.number}`);
+        lines.push(`Распил:   ${piecesText}`);
+        lines.push(`Детали:   ${bin.piecesLengthMm} мм`);
+        lines.push(`Пропил:   ${bin.kerfLengthMm} мм`);
+        lines.push(`Остаток:  ${bin.wasteMm} мм`);
+    }
+
+    lines.push('');
+    lines.push('===== ASCII =====');
+    lines.push(asciiText);
+
+    return lines.join('\n');
+}
+
+function renderSummary(input, plan) {
+    const totalPurchasedMm = plan.stockCount * plan.stockLengthMm;
+    const totalWasteMm = plan.bins.reduce((sum, bin) => sum + bin.wasteMm, 0);
+    const totalKerfMm = plan.bins.reduce((sum, bin) => sum + bin.kerfLengthMm, 0);
+
+    const cards = [
+        ['Купить единиц материала', `${plan.stockCount} шт.`],
+        ['Длина единицы', `${plan.stockLengthMm} мм`],
+        ['Сечение', input.section || '-'],
+        ['Всего куплено', `${totalPurchasedMm} мм`],
+        ['Потери на пропил', `${totalKerfMm} мм`],
+        ['Суммарный остаток', `${totalWasteMm} мм`]
+    ];
+
+    summary.innerHTML = cards.map(([name, value]) => `
+        <div class="summary-card">
+            <div class="name">${escapeHtml(name)}</div>
+            <div class="value">${escapeHtml(value)}</div>
+        </div>
+    `).join('');
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+function resetResult() {
+    currentPlan = null;
+    currentDetailedText = '';
+    currentAsciiText = '';
+    summary.innerHTML = '';
+    asciiOutput.textContent = '';
+    resultPanel.style.display = 'none';
+    saveTxtButton.disabled = true;
+    savePngButton.disabled = true;
+}
+
+function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+}
+
+function hideError() {
+    errorBox.textContent = '';
+    errorBox.style.display = 'none';
+}
+
+function timestampForFileName() {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+
+    return [
+        now.getFullYear(),
+        pad(now.getMonth() + 1),
+        pad(now.getDate())
+    ].join('') + '_' + [
+        pad(now.getHours()),
+        pad(now.getMinutes()),
+        pad(now.getSeconds())
+    ].join('');
+}
+
+async function saveTextFile(fileName, text) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+
+    if ('showSaveFilePicker' in window) {
+        const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [
+                {
+                    description: 'Text file',
+                    accept: { 'text/plain': ['.txt'] }
+                }
+            ]
+        });
+
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return;
+    }
+
+    downloadBlob(fileName, blob);
+}
+
+async function savePngFile(fileName, asciiText) {
+    const blob = await asciiToPngBlob(asciiText);
+
+    if ('showSaveFilePicker' in window) {
+        const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [
+                {
+                    description: 'PNG image',
+                    accept: { 'image/png': ['.png'] }
+                }
+            ]
+        });
+
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return;
+    }
+
+    downloadBlob(fileName, blob);
+}
+
+function downloadBlob(fileName, blob) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+function asciiToPngBlob(asciiText) {
+    return new Promise(resolve => {
+        const lines = asciiText.split('\n');
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const fontSize = 16;
+        const lineHeight = 22;
+        const padding = 18;
+        const font = `${fontSize}px Consolas, Courier New, monospace`;
+
+        context.font = font;
+
+        let maxWidth = 1;
+
+        for (const line of lines) {
+            const width = context.measureText(line).width;
+            if (width > maxWidth) {
+                maxWidth = width;
+            }
+        }
+
+        canvas.width = Math.ceil(maxWidth + padding * 2);
+        canvas.height = Math.ceil((lines.length * lineHeight) + padding * 2);
+
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = '#000000';
+        context.font = font;
+        context.textBaseline = 'top';
+
+        for (let i = 0; i < lines.length; i++) {
+            context.fillText(lines[i], padding, padding + i * lineHeight);
+        }
+
+        canvas.toBlob(blob => resolve(blob), 'image/png');
+    });
+}
+
+function calculate() {
+    hideError();
+    resetResult();
+
+    try {
+        const input = readInput();
+        const pieces = expandRequiredCuts(input.requiredCuts);
+        const plan = findCuttingPlan(input.stockLengthMm, input.kerfMm, pieces);
+        const asciiText = getAsciiGraphText(plan, input.chartWidth, input.kerfMm, input.section);
+        const detailedText = buildDetailedText(input, plan, asciiText);
+
+        currentPlan = plan;
+        currentAsciiText = asciiText;
+        currentDetailedText = detailedText;
+
+        renderSummary(input, plan);
+        asciiOutput.textContent = asciiText;
+        resultPanel.style.display = 'block';
+        saveTxtButton.disabled = false;
+        savePngButton.disabled = false;
+    } catch (error) {
+        showError(error.message || String(error));
+    }
+}
+
+document.getElementById('addRowButton').addEventListener('click', () => addCutRow());
+document.getElementById('calculateButton').addEventListener('click', calculate);
+
+saveTxtButton.addEventListener('click', async () => {
+    if (!currentDetailedText) {
+        return;
+    }
+
+    const fileName = `raspil_${timestampForFileName()}.txt`;
+    await saveTextFile(fileName, currentDetailedText);
+});
+
+savePngButton.addEventListener('click', async () => {
+    if (!currentAsciiText) {
+        return;
+    }
+
+    const fileName = `raspil_${timestampForFileName()}.png`;
+    await savePngFile(fileName, currentAsciiText);
+});
+
+addCutRow(1480, 5);
+addCutRow(150, 10);
+</script>
+</body>
+</html>
